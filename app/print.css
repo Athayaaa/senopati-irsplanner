@@ -18,7 +18,9 @@
     padding: 0;
     overflow: visible;
   }
-  .content { position: relative; }
+  .content {
+    position: relative;
+  }
   .page-header {
     margin: 0 0 8px;
     min-height: 62px;
@@ -46,7 +48,9 @@
     gap: 4px 9px;
     font-size: 9px;
   }
-  .saved-semester-summary strong { margin-left: 0; }
+  .saved-semester-summary strong {
+    margin-left: 0;
+  }
   .timetable-wrap {
     height: auto;
     overflow: visible;
@@ -58,4 +62,56 @@
     zoom: 0.78;
     transform: none;
   }
+  .saved-schedule-detail-print {
+    display: block;
+    break-before: page;
+    page-break-before: always;
+    margin: 0;
+    color: #111;
+  }
+  .saved-schedule-detail-print h2 {
+    margin: 0 0 7mm;
+    font-size: 18px;
+  }
+  .saved-schedule-detail-print table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9px;
+    table-layout: fixed;
+  }
+  .saved-schedule-detail-print th,
+  .saved-schedule-detail-print td {
+    border: 1px solid #777;
+    padding: 5px 6px;
+    vertical-align: top;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-align: left;
+  }
+  .saved-schedule-detail-print th {
+    background: #f2f2f2;
+    font-size: 9px;
+  }
+  .saved-schedule-detail-print th:nth-child(1) {
+    width: 16%;
+  }
+  .saved-schedule-detail-print th:nth-child(2) {
+    width: 22%;
+  }
+  .saved-schedule-detail-print th:nth-child(3) {
+    width: 17%;
+  }
+  .saved-schedule-detail-print th:nth-child(4) {
+    width: 32%;
+  }
+  .saved-schedule-detail-print th:nth-child(5) {
+    width: 13%;
+  }
+  .saved-schedule-detail-print tr {
+    break-inside: avoid;
+  }
+}
+
+.saved-schedule-detail-print {
+  display: none;
 }

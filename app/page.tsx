@@ -42,6 +42,7 @@ import {
   Preferences,
   rankSchedules,
   schedulesOverlap,
+  timeToMinutes,
 } from "../lib/schedule";
 import { SavedSchedule, STORAGE_SYNC_EVENT, storage } from "../lib/storage";
 import {
@@ -2119,7 +2120,49 @@ function MySchedule({
         requiredCourseCodes={config.requiredCourseCodes}
         categoryConfig={config}
       />
+      <SavedScheduleDetailTable courses={saved.courses} />
     </PageHeader>
+  );
+}
+
+function SavedScheduleDetailTable({ courses }: { courses: CourseSchedule[] }) {
+  const orderedCourses = [...courses]
+    .filter((course) => course.day && course.startTime && course.endTime)
+    .sort(
+      (left, right) =>
+        DAYS.indexOf(left.day!) - DAYS.indexOf(right.day!) ||
+        timeToMinutes(left.startTime) - timeToMinutes(right.startTime),
+    );
+  return (
+    <section className="saved-schedule-detail-print">
+      <h2>Rincian Jadwal Kuliah</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Waktu + Hari</th>
+            <th>Mata Kuliah</th>
+            <th>Kode MK · Kelas · SKS</th>
+            <th>Dosen</th>
+            <th>Ruang</th>
+          </tr>
+        </thead>
+        <tbody>
+          {orderedCourses.map((course) => (
+            <tr key={course.id}>
+              <td>
+                {course.day}, {course.startTime} – {course.endTime}
+              </td>
+              <td>{course.courseName}</td>
+              <td>
+                {course.courseCode} · {course.className} · {course.credits} SKS
+              </td>
+              <td>{course.lecturers.join(", ") || "—"}</td>
+              <td>{course.room || "—"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }
 
@@ -2134,7 +2177,14 @@ function Timetable({
 }) {
   const [detail, setDetail] = useState<CourseSchedule | null>(null);
   const start = 7 * 60;
-  const end = 18 * 60;
+  const latestEnd = Math.max(
+    18 * 60,
+    ...courses.flatMap((course) =>
+      course.endTime ? [timeToMinutes(course.endTime)] : [],
+    ),
+  );
+  const end = Math.ceil(latestEnd / 60) * 60;
+  const hourCount = (end - start) / 60;
   const height = (end - start) * 1.15;
   const usedDays = DAYS.slice(0, 5);
   return (
@@ -2146,7 +2196,7 @@ function Timetable({
         >
           <div className="time-axis">
             <div className="time-head" />
-            {Array.from({ length: 12 }, (_, index) => (
+            {Array.from({ length: hourCount + 1 }, (_, index) => (
               <span key={index} style={{ top: `${index * 60 * 1.15 + 30}px` }}>
                 {String(index + 7).padStart(2, "0")}:00
               </span>
@@ -2156,7 +2206,7 @@ function Timetable({
             <div className="day-column" key={day}>
               <h4>{day}</h4>
               <div className="grid-lines">
-                {Array.from({ length: 12 }, (_, index) => (
+                {Array.from({ length: hourCount + 1 }, (_, index) => (
                   <i key={index} style={{ top: `${index * 60 * 1.15}px` }} />
                 ))}
               </div>
