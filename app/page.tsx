@@ -20,6 +20,7 @@ import {
   Menu,
   Pencil,
   Plus,
+  Printer,
   Save,
   Search,
   Settings2,
@@ -42,7 +43,7 @@ import {
   rankSchedules,
   schedulesOverlap,
 } from "../lib/schedule";
-import { SavedSchedule, storage } from "../lib/storage";
+import { SavedSchedule, STORAGE_SYNC_EVENT, storage } from "../lib/storage";
 import {
   categoryLabel,
   CourseCategory,
@@ -87,6 +88,7 @@ export default function Planner() {
     DEFAULT_SEMESTER_CONFIG,
   );
   const [saved, setSaved] = useState<SavedSchedule | null>(null);
+  const [savedSchedules, setSavedSchedules] = useState<SavedSchedule[]>([]);
   const [ready, setReady] = useState(false);
   const [drawer, setDrawer] = useState(false);
   const updateCourses = (next: CourseSchedule[]) => {
@@ -94,18 +96,132 @@ export default function Planner() {
     storage.setCourses(next);
   };
   useEffect(() => {
-    setCourses(storage.getCourses());
-    setPreferences({
-      ...DEFAULT_PREFERENCES,
-      ...(storage.getPreferences() ?? {}),
-    });
-    setSemesterConfig({
-      ...DEFAULT_SEMESTER_CONFIG,
-      ...(storage.getSemesterConfig() ?? {}),
-    });
-    setSaved(storage.getSaved());
-    setReady(true);
+    let cancelled = false;
+    const load = async () => {
+      let remote: Record<string, unknown> | null = null;
+      try {
+        const response = await fetch("/api/state");
+        const payload = (await response.json()) as { state?: unknown };
+        if (
+          payload.state &&
+          typeof payload.state === "object" &&
+          !Array.isArray(payload.state)
+        )
+          remote = payload.state as Record<string, unknown>;
+      } catch {
+        // Local storage remains a safe offline fallback.
+      }
+      if (cancelled) return;
+      const loadedCourses = Array.isArray(remote?.courses)
+        ? (remote.courses as CourseSchedule[])
+        : storage.getCourses();
+      const loadedPreferences: Preferences = {
+        ...DEFAULT_PREFERENCES,
+        ...((remote?.preferences && typeof remote.preferences === "object"
+          ? remote.preferences
+          : storage.getPreferences()) as Partial<Preferences> | null),
+      };
+      const loadedConfig: SemesterConfig = {
+        ...DEFAULT_SEMESTER_CONFIG,
+        ...((remote?.semesterConfig && typeof remote.semesterConfig === "object"
+          ? remote.semesterConfig
+          : storage.getSemesterConfig()) as Partial<SemesterConfig> | null),
+      };
+      const existingSchedules = Array.isArray(remote?.savedSchedules)
+        ? (remote.savedSchedules as SavedSchedule[])
+        : storage.getSavedSchedules();
+      const legacy =
+        remote?.saved && typeof remote.saved === "object"
+          ? (remote.saved as SavedSchedule)
+          : storage.getSaved();
+      if (remote) {
+        storage.setCourses(loadedCourses);
+        storage.setPreferences(loadedPreferences);
+        storage.setSemesterConfig(loadedConfig);
+        storage.setSavedSchedules(existingSchedules);
+        storage.setSaved(legacy);
+        storage.setManualDraft(
+          Array.isArray(remote.manualDraft)
+            ? (remote.manualDraft as string[])
+            : [],
+        );
+        storage.setManualExcluded(
+          Array.isArray(remote.manualExcluded)
+            ? (remote.manualExcluded as string[])
+            : [],
+        );
+      }
+      setCourses(loadedCourses);
+      setPreferences({ ...DEFAULT_PREFERENCES, ...loadedPreferences });
+      setSemesterConfig({ ...DEFAULT_SEMESTER_CONFIG, ...loadedConfig });
+      const migrated = existingSchedules.length
+        ? existingSchedules
+        : legacy
+          ? [
+              {
+                ...legacy,
+                id: legacy.id ?? `legacy-${legacy.savedAt}`,
+                name: legacy.name ?? "Jadwal tersimpan",
+              },
+            ]
+          : [];
+      if (!existingSchedules.length && migrated.length)
+        storage.setSavedSchedules(migrated);
+      setSavedSchedules(migrated);
+      setSaved(migrated[0] ?? null);
+      setReady(true);
+      if (!remote) {
+        void fetch("/api/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            state: {
+              courses: loadedCourses,
+              preferences: loadedPreferences,
+              semesterConfig: loadedConfig,
+              saved: migrated[0] ?? null,
+              savedSchedules: migrated,
+              manualDraft: storage.getManualDraft(),
+              manualExcluded: storage.getManualExcluded(),
+            },
+          }),
+        });
+      }
+    };
+    void load();
+    return () => {
+      cancelled = true;
+    };
   }, []);
+  useEffect(() => {
+    if (!ready) return;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const syncToDatabase = () => {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => {
+        void fetch("/api/state", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            state: {
+              courses: storage.getCourses(),
+              preferences: storage.getPreferences(),
+              semesterConfig: storage.getSemesterConfig(),
+              saved: storage.getSaved(),
+              savedSchedules: storage.getSavedSchedules(),
+              manualDraft: storage.getManualDraft(),
+              manualExcluded: storage.getManualExcluded(),
+            },
+          }),
+        });
+      }, 250);
+    };
+    window.addEventListener(STORAGE_SYNC_EVENT, syncToDatabase);
+    return () => {
+      window.removeEventListener(STORAGE_SYNC_EVENT, syncToDatabase);
+      if (timer) clearTimeout(timer);
+    };
+  }, [ready]);
   const go = (next: Page) => {
     setPage(next);
     setDrawer(false);
@@ -114,16 +230,39 @@ export default function Planner() {
     scheduleCourses: CourseSchedule[],
     source: "auto" | "manual",
   ) => {
-    if (saved && !confirm("Jadwal yang tersimpan akan diganti. Lanjutkan?"))
+    const requestedName = prompt(
+      "Simpan jadwal dengan nama:",
+      source === "manual" ? "Jadwal Manual" : "Jadwal Otomatis",
+    );
+    const name = requestedName?.trim();
+    if (!name) return;
+    const requestedSavedBy = prompt("Disimpan oleh:", saved?.savedBy ?? "");
+    if (requestedSavedBy === null) return;
+    const savedBy = requestedSavedBy.trim() || "Tidak disebutkan";
+    const sameName = savedSchedules.find(
+      (item) => item.name.toLowerCase() === name.toLowerCase(),
+    );
+    if (
+      sameName &&
+      !confirm(`Jadwal bernama “${sameName.name}” akan diganti. Lanjutkan?`)
+    )
       return;
     const next = {
+      id: sameName?.id ?? `schedule-${Date.now()}`,
+      name,
+      savedBy,
       courses: scheduleCourses,
       metrics: calculateScheduleMetrics(scheduleCourses),
       savedAt: new Date().toISOString(),
       source,
     };
+    const nextSchedules = sameName
+      ? savedSchedules.map((item) => (item.id === sameName.id ? next : item))
+      : [next, ...savedSchedules];
     setSaved(next);
+    setSavedSchedules(nextSchedules);
     storage.setSaved(next);
+    storage.setSavedSchedules(nextSchedules);
     go("mine");
   };
   if (!ready)
@@ -188,11 +327,32 @@ export default function Planner() {
         {page === "mine" && (
           <MySchedule
             saved={saved}
+            schedules={savedSchedules}
             config={semesterConfig}
             onChange={() => go("generator")}
-            onClear={() => {
-              storage.setSaved(null);
-              setSaved(null);
+            onSelect={(schedule) => {
+              setSaved(schedule);
+              storage.setSaved(schedule);
+            }}
+            onEdit={(schedule) => {
+              storage.setManualDraft(
+                schedule.courses.map((course) => course.id),
+              );
+              storage.setManualExcluded([]);
+              setSaved(schedule);
+              storage.setSaved(schedule);
+              go("manual");
+            }}
+            onDelete={(schedule) => {
+              const nextSchedules = savedSchedules.filter(
+                (item) => item.id !== schedule.id,
+              );
+              setSavedSchedules(nextSchedules);
+              storage.setSavedSchedules(nextSchedules);
+              const nextActive =
+                saved?.id === schedule.id ? (nextSchedules[0] ?? null) : saved;
+              setSaved(nextActive);
+              storage.setSaved(nextActive);
             }}
           />
         )}
@@ -1396,10 +1556,6 @@ function ManualPage({
     [selectedCourses],
   );
   const requiredCodes = config.requiredCourseCodes;
-  const activeConfiguredCodes = getConfiguredCourseCodes(config).filter(
-    (code) =>
-      isRequiredCourse(code, config) || !excludedConfigured.includes(code),
-  );
   const selectedRequired = selectedCourses.filter((course) =>
     isRequiredCourse(course.courseCode, config),
   );
@@ -1409,9 +1565,14 @@ function ManualPage({
   const selectedRepeat = selectedCourses.filter(
     (course) => getCourseCategory(course.courseCode, config) === "repeat",
   );
-  const missingRequired = activeConfiguredCodes.filter(
+  const missingRequired = requiredCodes.filter(
     (code) => !selectedCourses.some((course) => course.courseCode === code),
   );
+  const missingCourseDetails = missingRequired
+    .map(
+      (code) => `[${categoryLabel(getCourseCategory(code, config))}] ${code}`,
+    )
+    .join(", ");
   const selectClass = (candidate: CourseSchedule) => {
     if (!candidate.scheduled) return;
     const withoutSameCourse = selectedCourses.filter(
@@ -1481,7 +1642,7 @@ function ManualPage({
   const trySave = () => {
     if (missingRequired.length) {
       alert(
-        `Jadwal belum lengkap. ${missingRequired.length} mata kuliah wajib belum memiliki kelas: ${missingRequired.join(", ")}.`,
+        `Jadwal belum lengkap. ${missingRequired.length} mata kuliah wajib belum memiliki kelas: ${missingCourseDetails}.`,
       );
       return;
     }
@@ -1541,8 +1702,9 @@ function ManualPage({
       {draftWarning && <p className="notice error">{draftWarning}</p>}
       {missingRequired.length > 0 && (
         <p className="notice">
-          {selectedRequired.length} dari {requiredCodes.length} mata kuliah
-          wajib sudah memiliki kelas.
+          Masih ada {missingRequired.length} mata kuliah wajib yang belum
+          memiliki kelas. Wajib: {selectedRequired.length}/
+          {requiredCodes.length}. Matkul Atas dan Ngulang bersifat opsional.
         </p>
       )}
       <div className="manual-layout">
@@ -1821,14 +1983,20 @@ function Results({
 
 function MySchedule({
   saved,
+  schedules,
   config,
   onChange,
-  onClear,
+  onSelect,
+  onEdit,
+  onDelete,
 }: {
   saved: SavedSchedule | null;
+  schedules: SavedSchedule[];
   config: SemesterConfig;
   onChange: () => void;
-  onClear: () => void;
+  onSelect: (schedule: SavedSchedule) => void;
+  onEdit: (schedule: SavedSchedule) => void;
+  onDelete: (schedule: SavedSchedule) => void;
 }) {
   if (!saved)
     return (
@@ -1864,17 +2032,23 @@ function MySchedule({
   return (
     <PageHeader
       eyebrow="JADWAL TERSIMPAN"
-      title="Jadwal Saya"
-      description={`Semester ${config.semester} · ${saved.source === "manual" ? "Disusun Manual · " : saved.source === "auto" ? "Dibuat Otomatis · " : ""}Disimpan ${new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.savedAt))}`}
+      title={saved.name}
+      description={`Semester ${config.semester} · ${saved.source === "manual" ? "Disusun Manual · " : saved.source === "auto" ? "Dibuat Otomatis · " : ""}Disimpan oleh ${saved.savedBy ?? "Tidak disebutkan"} · ${new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeStyle: "short" }).format(new Date(saved.savedAt))}`}
       action={
         <div className="header-actions">
-          <button className="button secondary" onClick={onChange}>
-            Ganti Jadwal
+          <button
+            className="button secondary print-button"
+            onClick={() => window.print()}
+          >
+            <Printer size={16} /> Print Jadwal
+          </button>
+          <button className="button secondary" onClick={() => onEdit(saved)}>
+            Load untuk Edit
           </button>
           <button
             className="button danger"
             onClick={() => {
-              if (confirm("Hapus jadwal tersimpan?")) onClear();
+              if (confirm(`Hapus jadwal “${saved.name}”?`)) onDelete(saved);
             }}
           >
             <Trash2 size={16} /> Hapus Jadwal
@@ -1882,6 +2056,26 @@ function MySchedule({
         </div>
       }
     >
+      <section
+        className="saved-schedule-list"
+        aria-label="Daftar jadwal tersimpan"
+      >
+        <div>
+          <span className="eyebrow">JADWAL TERSIMPAN</span>
+          <b>{schedules.length} jadwal</b>
+        </div>
+        <div className="saved-schedule-buttons">
+          {schedules.map((schedule) => (
+            <button
+              key={schedule.id}
+              className={schedule.id === saved.id ? "active" : ""}
+              onClick={() => onSelect(schedule)}
+            >
+              {schedule.name}
+            </button>
+          ))}
+        </div>
+      </section>
       <div className="saved-semester-summary">
         <span>Semester {config.semester}</span>
         <b>{requiredSelected.length} Wajib</b>

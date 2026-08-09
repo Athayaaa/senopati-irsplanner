@@ -5,7 +5,15 @@ const keys = {
   preferences: "course-planner:preferences",
   selected: "course-planner:selected-schedule",
 };
+export const STORAGE_SYNC_EVENT = "course-planner:storage-updated";
+function notifyStorageChange() {
+  if (typeof window !== "undefined")
+    window.dispatchEvent(new Event(STORAGE_SYNC_EVENT));
+}
 export type SavedSchedule = {
+  id: string;
+  name: string;
+  savedBy?: string;
   courses: CourseSchedule[];
   savedAt: string;
   metrics: GeneratedSchedule["metrics"];
@@ -22,6 +30,15 @@ export function readStorage<T>(key: string, fallback: T): T {
 export function writeStorage(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
+    notifyStorageChange();
+  } catch {
+    /* storage unavailable */
+  }
+}
+function removeStorage(key: string) {
+  try {
+    localStorage.removeItem(key);
+    notifyStorageChange();
   } catch {
     /* storage unavailable */
   }
@@ -38,7 +55,11 @@ export const storage = {
   setSaved: (schedule: SavedSchedule | null) =>
     schedule
       ? writeStorage(keys.selected, schedule)
-      : localStorage.removeItem(keys.selected),
+      : removeStorage(keys.selected),
+  getSavedSchedules: () =>
+    readStorage<SavedSchedule[]>("course-planner:saved-schedules", []),
+  setSavedSchedules: (schedules: SavedSchedule[]) =>
+    writeStorage("course-planner:saved-schedules", schedules),
   getManualDraft: () =>
     readStorage<string[]>("course-planner:manual-draft", []),
   setManualDraft: (ids: string[]) =>

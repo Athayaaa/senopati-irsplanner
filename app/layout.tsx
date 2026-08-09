@@ -4,6 +4,8 @@ import "./extra.css";
 import "./manual.css";
 import "./manual-extra.css";
 import "./manual-scroll.css";
+import "./saved-schedules.css";
+import "./print.css";
 import "./config.css";
 import "./category.css";
 
