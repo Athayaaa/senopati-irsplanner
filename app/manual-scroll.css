@@ -1,0 +1,29 @@
+@media (min-width: 1051px) {
+  .manual-layout {
+    --manual-pane-height: calc(100vh - 150px);
+    align-items: stretch;
+  }
+
+  .manual-list,
+  .manual-timetable {
+    height: var(--manual-pane-height);
+    min-height: 620px;
+  }
+
+  .manual-list {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .manual-courses {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .manual-timetable {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}

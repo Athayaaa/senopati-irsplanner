@@ -1,0 +1,177 @@
+.required-badge,
+.event-required {
+  display: inline-block;
+  border: 1px solid #777;
+  color: #333;
+  font-size: 9px;
+  letter-spacing: 0.4px;
+  line-height: 1;
+  padding: 3px 4px;
+  vertical-align: middle;
+  font-weight: 600;
+  margin-left: 5px;
+}
+.event-required {
+  font-size: 8px;
+  padding: 2px;
+}
+.config-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 290px;
+  gap: 25px;
+  align-items: start;
+}
+.config-main,
+.config-summary {
+  border: 1px solid var(--line);
+  padding: 18px;
+}
+.config-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.config-inputs label {
+  display: grid;
+  gap: 6px;
+  font-size: 12px;
+  color: #555;
+}
+.config-inputs select,
+.config-inputs input {
+  min-height: 39px;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 8px;
+  color: #111;
+}
+.config-list-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: end;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-bottom: 13px;
+}
+.config-list-head h2 {
+  margin: 0 0 4px;
+  font-size: 17px;
+}
+.config-list-head p {
+  font-size: 12px;
+  color: #777;
+  margin: 0;
+}
+.config-actions {
+  display: flex;
+  gap: 6px;
+}
+.config-actions button {
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 6px 8px;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.config-actions button:hover {
+  border-color: #111;
+}
+.config-main > .search {
+  width: 100%;
+  margin-bottom: 12px;
+}
+.config-course-list {
+  border: 1px solid var(--line);
+  max-height: 540px;
+  overflow: auto;
+}
+.config-course {
+  display: flex;
+  gap: 10px;
+  align-items: start;
+  padding: 11px;
+  border-bottom: 1px solid #e8e8e8;
+  cursor: pointer;
+}
+.config-course:last-child {
+  border: 0;
+}
+.config-course.chosen {
+  background: #fafafa;
+}
+.config-course input {
+  accent-color: #111;
+  margin-top: 3px;
+}
+.config-course b,
+.config-course strong,
+.config-course small {
+  display: block;
+}
+.config-course b {
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+}
+.config-course strong {
+  font-size: 13px;
+  margin: 3px 0;
+}
+.config-course small {
+  color: #777;
+  font-size: 11px;
+}
+.config-summary {
+  position: sticky;
+  top: 16px;
+}
+.config-stats {
+  border-top: 1px solid var(--line);
+  margin: 15px 0;
+}
+.config-stats .stat {
+  border-bottom: 1px solid var(--line);
+  border-right: 0;
+  padding-left: 0;
+}
+.config-summary .button {
+  margin-top: 8px;
+  width: 100%;
+}
+.saved-semester-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  border: 1px solid var(--line);
+  padding: 10px 12px;
+  font-size: 12px;
+  margin-bottom: 18px;
+}
+.saved-semester-summary span {
+  color: #777;
+}
+.saved-semester-summary strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+@media (max-width: 800px) {
+  .config-grid {
+    grid-template-columns: 1fr;
+  }
+  .config-summary {
+    position: static;
+  }
+  .config-inputs {
+    grid-template-columns: 1fr;
+  }
+  .config-list-head {
+    align-items: start;
+    flex-direction: column;
+  }
+  .saved-semester-summary strong {
+    margin-left: 0;
+    width: 100%;
+  }
+}

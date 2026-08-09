@@ -1,0 +1,18 @@
+.manual-course.has-conflict {
+  border-left: 3px solid #8c2020;
+}
+.manual-course.has-conflict .selected-state {
+  border-color: #8c2020;
+  color: #8c2020;
+}
+@media (min-width: 1051px) {
+  .manual-summary {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .manual-summary .stat {
+    padding: 12px;
+  }
+  .manual-summary .stat strong {
+    font-size: 14px;
+  }
+}

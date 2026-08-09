@@ -1,0 +1,19 @@
+.config-tabs {
+  display: flex;
+  gap: 5px;
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  margin-bottom: 18px;
+}
+.config-tabs button {
+  flex: 1;
+  border: 1px solid var(--line);
+  background: #fff;
+  padding: 9px;
+  font-size: 12px;
+}
+.config-tabs button.active {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}

@@ -1,0 +1,215 @@
+.manual-summary {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  border: 1px solid var(--line);
+  margin: 0 0 22px;
+}
+.manual-summary .stat {
+  min-height: 69px;
+}
+.manual-layout {
+  display: grid;
+  grid-template-columns: minmax(330px, 38%) minmax(0, 62%);
+  gap: 24px;
+  align-items: start;
+}
+.manual-list {
+  border: 1px solid var(--line);
+}
+.manual-list-head {
+  padding: 13px;
+  border-bottom: 1px solid var(--line);
+}
+.manual-list-head .search {
+  width: 100%;
+}
+.manual-filter {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+}
+.manual-filter button {
+  border: 1px solid var(--line);
+  background: #fff;
+  color: #555;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+.manual-filter button.active {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+.manual-course {
+  padding: 15px;
+  border-bottom: 1px solid var(--line);
+}
+.manual-course:last-child {
+  border: 0;
+}
+.manual-course.selected {
+  background: #fcfcfc;
+}
+.manual-course-title {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  align-items: start;
+}
+.manual-course-title strong,
+.manual-course-title small {
+  display: block;
+}
+.manual-course-title strong {
+  font-size: 14px;
+  line-height: 1.3;
+}
+.manual-course-title small {
+  margin-top: 4px;
+  color: #777;
+  font-size: 11px;
+}
+.selected-state {
+  font-size: 11px;
+  border: 1px solid #111;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+.manual-options {
+  display: grid;
+  gap: 6px;
+  margin-top: 12px;
+}
+.manual-option {
+  border: 1px solid #ddd;
+  background: #fff;
+  display: flex;
+  gap: 8px;
+  text-align: left;
+  padding: 8px;
+  color: #222;
+  font-size: 12px;
+  width: 100%;
+}
+.manual-option:hover:not(:disabled) {
+  border-color: #111;
+}
+.manual-option.is-selected {
+  border-color: #111;
+  background: #111;
+  color: #fff;
+}
+.manual-option:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+.manual-option.is-conflict {
+  border-style: dashed;
+}
+.manual-option .radio-mark {
+  font-size: 17px;
+  line-height: 14px;
+}
+.manual-option b,
+.manual-option small,
+.manual-option em {
+  display: block;
+}
+.manual-option small {
+  margin-top: 3px;
+  color: #666;
+  line-height: 1.35;
+}
+.manual-option.is-selected small {
+  color: #ddd;
+}
+.manual-option em {
+  color: #8c2020;
+  font-style: normal;
+  font-size: 11px;
+  margin-top: 5px;
+  line-height: 1.35;
+}
+.remove-selection {
+  margin-top: 10px;
+  padding: 0;
+  color: #555;
+  border: 0;
+  border-bottom: 1px solid #777;
+  background: transparent;
+  font-size: 11px;
+}
+.manual-timetable {
+  min-width: 0;
+  border: 1px solid var(--line);
+  padding: 15px;
+  position: sticky;
+  top: 16px;
+}
+.manual-timetable-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  margin-bottom: 15px;
+}
+.manual-timetable h2 {
+  margin: 5px 0 0;
+  font-size: 17px;
+}
+.manual-empty {
+  min-height: 480px;
+  border: 1px dashed #bbb;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  color: #666;
+  padding: 28px;
+}
+.manual-empty h3 {
+  color: #222;
+  font-size: 16px;
+  margin: 10px 0 5px;
+}
+.manual-empty p {
+  margin: 0;
+  font-size: 13px;
+  max-width: 260px;
+  line-height: 1.5;
+}
+@media (max-width: 1050px) {
+  .manual-layout {
+    grid-template-columns: 1fr;
+  }
+  .manual-timetable {
+    position: static;
+  }
+  .manual-summary {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .manual-summary .stat:nth-child(3) {
+    border-right: 0;
+  }
+  .manual-summary .stat:nth-child(n + 4) {
+    border-top: 1px solid var(--line);
+  }
+}
+@media (max-width: 800px) {
+  .manual-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .manual-summary .stat:nth-child(2),
+  .manual-summary .stat:nth-child(4) {
+    border-right: 0;
+  }
+  .manual-summary .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .manual-course-title {
+    flex-direction: column;
+  }
+  .manual-timetable {
+    padding: 10px;
+  }
+}
