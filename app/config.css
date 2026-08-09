@@ -15,6 +15,12 @@
   font-size: 8px;
   padding: 2px;
 }
+.event > .event-category-line {
+  display: block;
+  width: fit-content;
+  margin-left: 0;
+  justify-self: start;
+}
 .config-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 290px;

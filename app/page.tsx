@@ -2247,14 +2247,12 @@ function Timetable({
                       style={{ top, height: eventHeight }}
                       onClick={() => setDetail(course)}
                     >
-                      <strong>
-                        {course.courseName}{" "}
-                        {category && (
-                          <span className="event-required">
-                            {categoryLabel(category)}
-                          </span>
-                        )}
-                      </strong>
+                      <strong>{course.courseName}</strong>
+                      {category && (
+                        <span className="event-required event-category-line">
+                          {categoryLabel(category)}
+                        </span>
+                      )}
                       <span>Kelas {course.className}</span>
                       <span>
                         {course.startTime} – {course.endTime}
