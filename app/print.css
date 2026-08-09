@@ -110,6 +110,12 @@
   .saved-schedule-detail-print tr {
     break-inside: avoid;
   }
+  .saved-schedule-detail-print .lecturer-line {
+    display: block;
+  }
+  .saved-schedule-detail-print .lecturer-line + .lecturer-line {
+    margin-top: 2px;
+  }
 }
 
 .saved-schedule-detail-print {

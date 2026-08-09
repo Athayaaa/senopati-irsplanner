@@ -2156,7 +2156,18 @@ function SavedScheduleDetailTable({ courses }: { courses: CourseSchedule[] }) {
               <td>
                 {course.courseCode} · {course.className} · {course.credits} SKS
               </td>
-              <td>{course.lecturers.join(", ") || "—"}</td>
+              <td>
+                {course.lecturers.length
+                  ? course.lecturers.map((lecturer, index) => (
+                      <span
+                        className="lecturer-line"
+                        key={`${course.id}-${index}`}
+                      >
+                        {lecturer}
+                      </span>
+                    ))
+                  : "—"}
+              </td>
               <td>{course.room || "—"}</td>
             </tr>
           ))}
