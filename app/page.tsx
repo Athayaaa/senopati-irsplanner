@@ -112,42 +112,64 @@ export default function Planner() {
         // Local storage remains a safe offline fallback.
       }
       if (cancelled) return;
-      const loadedCourses = Array.isArray(remote?.courses)
-        ? (remote.courses as CourseSchedule[])
+      const remoteHasData = Boolean(
+        remote &&
+        ((Array.isArray(remote.courses) && remote.courses.length > 0) ||
+          (Array.isArray(remote.savedSchedules) &&
+            remote.savedSchedules.length > 0) ||
+          (remote.saved && typeof remote.saved === "object") ||
+          (Array.isArray(remote.manualDraft) &&
+            remote.manualDraft.length > 0) ||
+          (typeof remote.semesterConfig === "object" &&
+            remote.semesterConfig !== null &&
+            [
+              "requiredCourseCodes",
+              "upperCourseCodes",
+              "repeatCourseCodes",
+            ].some((key) => {
+              const value = (remote.semesterConfig as Record<string, unknown>)[
+                key
+              ];
+              return Array.isArray(value) && value.length > 0;
+            }))),
+      );
+      const state = remoteHasData ? remote : null;
+      const loadedCourses = Array.isArray(state?.courses)
+        ? (state.courses as CourseSchedule[])
         : storage.getCourses();
       const loadedPreferences: Preferences = {
         ...DEFAULT_PREFERENCES,
-        ...((remote?.preferences && typeof remote.preferences === "object"
-          ? remote.preferences
+        ...((state?.preferences && typeof state.preferences === "object"
+          ? state.preferences
           : storage.getPreferences()) as Partial<Preferences> | null),
       };
       const loadedConfig: SemesterConfig = {
         ...DEFAULT_SEMESTER_CONFIG,
-        ...((remote?.semesterConfig && typeof remote.semesterConfig === "object"
-          ? remote.semesterConfig
+        ...((state?.semesterConfig && typeof state.semesterConfig === "object"
+          ? state.semesterConfig
           : storage.getSemesterConfig()) as Partial<SemesterConfig> | null),
       };
-      const existingSchedules = Array.isArray(remote?.savedSchedules)
-        ? (remote.savedSchedules as SavedSchedule[])
+      const existingSchedules = Array.isArray(state?.savedSchedules)
+        ? (state.savedSchedules as SavedSchedule[])
         : storage.getSavedSchedules();
       const legacy =
-        remote?.saved && typeof remote.saved === "object"
-          ? (remote.saved as SavedSchedule)
+        state?.saved && typeof state.saved === "object"
+          ? (state.saved as SavedSchedule)
           : storage.getSaved();
-      if (remote) {
+      if (state) {
         storage.setCourses(loadedCourses);
         storage.setPreferences(loadedPreferences);
         storage.setSemesterConfig(loadedConfig);
         storage.setSavedSchedules(existingSchedules);
         storage.setSaved(legacy);
         storage.setManualDraft(
-          Array.isArray(remote.manualDraft)
-            ? (remote.manualDraft as string[])
+          Array.isArray(state.manualDraft)
+            ? (state.manualDraft as string[])
             : [],
         );
         storage.setManualExcluded(
-          Array.isArray(remote.manualExcluded)
-            ? (remote.manualExcluded as string[])
+          Array.isArray(state.manualExcluded)
+            ? (state.manualExcluded as string[])
             : [],
         );
       }
@@ -170,7 +192,7 @@ export default function Planner() {
       setSavedSchedules(migrated);
       setSaved(migrated[0] ?? null);
       setReady(true);
-      if (!remote) {
+      if (!state) {
         void fetch("/api/state", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
