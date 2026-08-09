@@ -2139,7 +2139,7 @@ function SavedScheduleDetailTable({ courses }: { courses: CourseSchedule[] }) {
       <table>
         <thead>
           <tr>
-            <th>Waktu + Hari</th>
+            <th>Waktu</th>
             <th>Mata Kuliah</th>
             <th>Kode MK</th>
             <th>Kelas</th>
