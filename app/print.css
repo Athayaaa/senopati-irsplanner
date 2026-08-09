@@ -63,7 +63,7 @@
     transform: none;
   }
   .saved-schedule-detail-print {
-    display: block;
+    display: block !important;
     break-before: page;
     page-break-before: always;
     margin: 0;

@@ -2177,13 +2177,7 @@ function Timetable({
 }) {
   const [detail, setDetail] = useState<CourseSchedule | null>(null);
   const start = 7 * 60;
-  const latestEnd = Math.max(
-    18 * 60,
-    ...courses.flatMap((course) =>
-      course.endTime ? [timeToMinutes(course.endTime)] : [],
-    ),
-  );
-  const end = Math.ceil(latestEnd / 60) * 60;
+  const end = 18 * 60;
   const hourCount = (end - start) / 60;
   const height = (end - start) * 1.15;
   const usedDays = DAYS.slice(0, 5);
@@ -2221,23 +2215,23 @@ function Timetable({
                     : requiredCourseCodes.includes(course.courseCode)
                       ? "required"
                       : null;
-                  const top =
-                    36 +
-                    (Number(course.startTime!.slice(0, 2)) * 60 +
-                      Number(course.startTime!.slice(3)) -
-                      start) *
-                      1.15;
-                  const duration =
-                    (Number(course.endTime!.slice(0, 2)) * 60 +
-                      Number(course.endTime!.slice(3)) -
-                      (Number(course.startTime!.slice(0, 2)) * 60 +
-                        Number(course.startTime!.slice(3)))) *
-                    1.15;
+                  const courseStart = timeToMinutes(course.startTime);
+                  const courseEnd = timeToMinutes(course.endTime);
+                  const top = 36 + (courseStart - start) * 1.15;
+                  const duration = (courseEnd - courseStart) * 1.15;
+                  const remainingGridHeight = Math.max(
+                    0,
+                    (end - courseStart) * 1.15,
+                  );
+                  const eventHeight = Math.min(
+                    Math.max(duration, 45),
+                    remainingGridHeight,
+                  );
                   return (
                     <button
                       className="event"
                       key={course.id}
-                      style={{ top, height: Math.max(duration, 45) }}
+                      style={{ top, height: eventHeight }}
                       onClick={() => setDetail(course)}
                     >
                       <strong>
