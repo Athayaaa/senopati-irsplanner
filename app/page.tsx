@@ -2141,7 +2141,9 @@ function SavedScheduleDetailTable({ courses }: { courses: CourseSchedule[] }) {
           <tr>
             <th>Waktu + Hari</th>
             <th>Mata Kuliah</th>
-            <th>Kode MK · Kelas · SKS</th>
+            <th>Kode MK</th>
+            <th>Kelas</th>
+            <th>SKS</th>
             <th>Dosen</th>
             <th>Ruang</th>
           </tr>
@@ -2153,9 +2155,9 @@ function SavedScheduleDetailTable({ courses }: { courses: CourseSchedule[] }) {
                 {course.day}, {course.startTime} – {course.endTime}
               </td>
               <td>{course.courseName}</td>
-              <td>
-                {course.courseCode} · {course.className} · {course.credits} SKS
-              </td>
+              <td>{course.courseCode}</td>
+              <td>{course.className}</td>
+              <td>{course.credits}</td>
               <td>
                 {course.lecturers.length
                   ? course.lecturers.map((lecturer, index) => (

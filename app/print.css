@@ -93,19 +93,31 @@
     font-size: 9px;
   }
   .saved-schedule-detail-print th:nth-child(1) {
-    width: 16%;
+    width: 14%;
   }
   .saved-schedule-detail-print th:nth-child(2) {
-    width: 22%;
+    width: 20%;
   }
   .saved-schedule-detail-print th:nth-child(3) {
-    width: 17%;
+    width: 10%;
   }
   .saved-schedule-detail-print th:nth-child(4) {
-    width: 32%;
+    width: 6%;
   }
   .saved-schedule-detail-print th:nth-child(5) {
-    width: 13%;
+    width: 5%;
+  }
+  .saved-schedule-detail-print th:nth-child(6) {
+    width: 33%;
+  }
+  .saved-schedule-detail-print th:nth-child(7) {
+    width: 12%;
+  }
+  .saved-schedule-detail-print th:nth-child(4),
+  .saved-schedule-detail-print th:nth-child(5),
+  .saved-schedule-detail-print td:nth-child(4),
+  .saved-schedule-detail-print td:nth-child(5) {
+    text-align: center;
   }
   .saved-schedule-detail-print tr {
     break-inside: avoid;
