@@ -67,7 +67,11 @@
     break-before: page;
     page-break-before: always;
     margin: 0;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     color: #111;
+    overflow: hidden;
   }
   .saved-schedule-detail-print h2 {
     margin: 0 0 7mm;
@@ -75,6 +79,7 @@
   }
   .saved-schedule-detail-print table {
     width: 100%;
+    max-width: 100%;
     border-collapse: collapse;
     font-size: 9px;
     table-layout: fixed;
@@ -92,25 +97,25 @@
     background: #f2f2f2;
     font-size: 9px;
   }
-  .saved-schedule-detail-print th:nth-child(1) {
+  .saved-schedule-detail-print .print-col-time {
     width: 14%;
   }
-  .saved-schedule-detail-print th:nth-child(2) {
+  .saved-schedule-detail-print .print-col-course {
     width: 20%;
   }
-  .saved-schedule-detail-print th:nth-child(3) {
+  .saved-schedule-detail-print .print-col-code {
     width: 10%;
   }
-  .saved-schedule-detail-print th:nth-child(4) {
+  .saved-schedule-detail-print .print-col-class {
     width: 6%;
   }
-  .saved-schedule-detail-print th:nth-child(5) {
+  .saved-schedule-detail-print .print-col-credits {
     width: 5%;
   }
-  .saved-schedule-detail-print th:nth-child(6) {
+  .saved-schedule-detail-print .print-col-lecturers {
     width: 33%;
   }
-  .saved-schedule-detail-print th:nth-child(7) {
+  .saved-schedule-detail-print .print-col-room {
     width: 12%;
   }
   .saved-schedule-detail-print th:nth-child(4),

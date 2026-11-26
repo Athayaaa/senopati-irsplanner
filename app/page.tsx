@@ -2052,6 +2052,19 @@ function MySchedule({
     config.requiredCourseCodes.every((code) =>
       saved.courses.some((course) => course.courseCode === code),
     );
+  const printSchedule = () => {
+    const originalTitle = document.title;
+    const scheduleName = saved.name.trim();
+    if (scheduleName) document.title = scheduleName;
+
+    const restoreTitle = () => {
+      document.title = originalTitle;
+      window.removeEventListener("afterprint", restoreTitle);
+    };
+
+    window.addEventListener("afterprint", restoreTitle);
+    window.print();
+  };
   return (
     <PageHeader
       eyebrow="JADWAL TERSIMPAN"
@@ -2061,7 +2074,7 @@ function MySchedule({
         <div className="header-actions">
           <button
             className="button secondary print-button"
-            onClick={() => window.print()}
+            onClick={printSchedule}
           >
             <Printer size={16} /> Print Jadwal
           </button>
@@ -2137,6 +2150,15 @@ function SavedScheduleDetailTable({ courses }: { courses: CourseSchedule[] }) {
     <section className="saved-schedule-detail-print">
       <h2>Rincian Jadwal Kuliah</h2>
       <table>
+        <colgroup>
+          <col className="print-col-time" />
+          <col className="print-col-course" />
+          <col className="print-col-code" />
+          <col className="print-col-class" />
+          <col className="print-col-credits" />
+          <col className="print-col-lecturers" />
+          <col className="print-col-room" />
+        </colgroup>
         <thead>
           <tr>
             <th>Waktu</th>
